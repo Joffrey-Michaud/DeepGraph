@@ -19,7 +19,7 @@ python main.py --update             # installe la dernière release
 |---|---|
 | Ajouter un bloc | glisser depuis la bibliothèque (ou double-clic dessus) ; boutons − / + à côté de la recherche pour replier / déplier toutes les catégories |
 | Modifier le texte | double-clic sur le bloc (ou F2), ou panneau Propriétés |
-| Formules | entre `$…$`, syntaxe LaTeX simplifiée : `$x_t$`, `$W^Q$`, `$\frac{QK^\top}{\sqrt{d_k}}$`, `$\hat{x}_0$`, `$\alpha$`, `$\mathbb{R}^{d}$`, `$d \to 4d$`… (blocs, textes libres, étiquettes de groupe ; sans installer LaTeX). Hors des `$` le texte est inchangé (`conv2_x` reste `conv2_x`) ; `\$` pour un dollar. Liste complète : Aide > Documentation pour LLM |
+| Formules | entre `$…$`, syntaxe LaTeX simplifiée : `$x_t$`, `$W^Q$`, `$\frac{QK^\top}{\sqrt{d_k}}$`, `$\hat{x}_0$`, `$\alpha$`, `$\mathbb{R}^{d}$`, `$\mathcal{L}$`, `$d \to 4d$`… (blocs, textes libres, étiquettes de groupe ; sans installer LaTeX). Hors des `$` le texte est inchangé (`conv2_x` reste `conv2_x`) ; `\$` pour un dollar. Liste complète : Aide > Documentation pour LLM |
 | Tracer une flèche | **A** (mode flèche), glisser d'un bloc à un autre ; **V** / Échap pour revenir |
 | Type de flèche | **1** droite · **2** un angle · **3** deux angles · **4** automatique (contourne les blocs, se recalcule quand on les déplace) · **5** coudes libres (s'applique aussi aux flèches sélectionnées) |
 | Embranchement (résiduelle…) | en mode flèche, partir d'une flèche existante : une jonction est insérée |
