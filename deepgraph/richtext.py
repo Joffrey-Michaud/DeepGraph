@@ -5,7 +5,9 @@ Hors des $…$ le texte est affiché tel quel (« conv2_x » reste « conv2_x »
   \\alpha … \\omega, \\Gamma … \\Omega    lettres grecques
   \\frac{a}{b}  \\sqrt{d_k}               fraction, racine
   \\hat{x} \\tilde{x} \\bar{x} \\vec{x} \\dot{x} \\overline{xy}   accents
-  \\text{…} \\mathrm{…} \\mathbf{…} \\mathbb{R} \\operatorname{…}  styles
+  \\text{…} \\mathrm{…} \\mathbf{…} \\mathbb{R} \\mathcal{L} \\operatorname{…}  styles
+  (\\mathcal : capitales calligraphiques, dessinées avec une police mathématique installée,
+  Latin Modern Math en priorité, comme dans LaTeX)
   \\times \\cdot \\oplus \\otimes \\odot \\in \\to \\infty \\sum \\leq …   symboles
   \\exp \\log \\max \\softmax …             fonctions (droites)
 Les lettres latines sont en italique, chiffres et symboles droits (comme en LaTeX) ;
@@ -14,7 +16,7 @@ contrairement à LaTeX les espaces sont conservées. « \\$ » affiche un « $ �
 from functools import lru_cache
 
 from PyQt5.QtCore import QPointF, QRectF, Qt
-from PyQt5.QtGui import QFontMetricsF, QPainterPath, QPen
+from PyQt5.QtGui import QFont, QFontMetricsF, QPainterPath, QPen
 
 from .config import CFG
 
@@ -43,6 +45,12 @@ SPACES = {",": 0.17, ":": 0.22, ";": 0.28, "!": -0.17, " ": 0.33, "quad": 1.0, "
 FUNCTIONS = {"exp", "log", "ln", "sin", "cos", "tan", "tanh", "sinh", "cosh", "max", "min", "arg",
              "argmax", "argmin", "det", "dim", "lim", "sup", "inf", "softmax", "sigmoid", "Pr", "mod",
              "ReLU", "GELU", "LayerNorm", "Var", "diag", "tr", "rank", "KL"}
+# \mathcal{A..Z} : capitales « script » d'Unicode (certaines sont dans le bloc Letterlike Symbols)
+CALLIGRAPHIC = {c: chr(0x1D49C + i) for i, c in enumerate("ABCDEFGHIJKLMNOPQRSTUVWXYZ")}
+CALLIGRAPHIC.update({"B": "ℬ", "E": "ℰ", "F": "ℱ", "H": "ℋ", "I": "ℐ", "L": "ℒ", "M": "ℳ", "R": "ℛ"})
+# polices où ces lettres ont la forme de \mathcal de LaTeX (la première installée est prise)
+MATH_FONTS = ("Latin Modern Math", "STIX Two Math", "STIX Math", "Cambria Math", "TeX Gyre Termes Math",
+              "DejaVu Math TeX Gyre")
 BLACKBOARD = {"R": "ℝ", "N": "ℕ", "Z": "ℤ", "Q": "ℚ", "C": "ℂ", "E": "𝔼", "P": "ℙ", "1": "𝟙"}
 ACCENTS = {"hat": "hat", "widehat": "hat", "tilde": "tilde", "widetilde": "tilde", "bar": "bar",
            "dot": "dot", "ddot": "ddot", "vec": "vec", "check": "check", "breve": "breve"}
@@ -65,9 +73,29 @@ class Box:
         pass
 
 
+@lru_cache(maxsize=None)
+def _math_family():
+    for name in MATH_FONTS:
+        hit = CFG.resolve_family(name)
+        if hit:
+            return hit
+    return None
+
+
+def _math_font(size, bold):
+    fam = _math_family()
+    if fam is None:                          # aucune police mathématique : police du diagramme
+        return CFG.font(size, bold, False)
+    f = QFont(fam)
+    f.setPixelSize(max(1, int(round(size))))
+    f.setBold(bool(bold))
+    f.setHintingPreference(QFont.PreferNoHinting)
+    return f
+
+
 class Glyphs(Box):
-    def __init__(self, s, size, bold, italic):
-        self.s, self.font = s, CFG.font(size, bold, italic)
+    def __init__(self, s, size, bold, italic, font=None):
+        self.s, self.font = s, font if font is not None else CFG.font(size, bold, italic)
         fm = QFontMetricsF(self.font)
         self.w = fm.horizontalAdvance(s)
         if italic and s:
@@ -335,6 +363,8 @@ class _Parser:
             return Glyphs(s, size, True, False)
         if style == "bb":
             return Glyphs("".join(BLACKBOARD.get(ch, ch) for ch in s), size, bold, False)
+        if style == "cal":
+            return Glyphs("".join(CALLIGRAPHIC.get(ch, ch) for ch in s), size, bold, False, _math_font(size, bold))
         boxes, run, run_it = [], "", None
         for ch in s:
             it = ch.isascii() and ch.isalpha() or (ch in GREEK.values() and ch.islower())
@@ -379,6 +409,8 @@ class _Parser:
             return Glyphs(self.raw_group(), size, self.bold, True)
         if name in ("mathbb", "mathds"):
             return self.sub(self.raw_group(), size, "bb")
+        if name in ("mathcal", "mathscr"):
+            return self.sub(self.raw_group(), size, "cal")
         if name == "frac" or name == "dfrac" or name == "tfrac":
             num = self.sub(self.raw_group(), size * FRAC, style)
             den = self.sub(self.raw_group(), size * FRAC, style)
@@ -391,7 +423,7 @@ class _Parser:
             body = self.sub(self.raw_group(), size, style)
             inner = body.kids[0] if isinstance(body, HBox) and len(body.kids) == 1 else body
             return Over(inner, size, ACCENTS[name])
-        if name in ("left", "right", "big", "Big", "bigl", "bigr", "displaystyle", "mathcal", "limits"):
+        if name in ("left", "right", "big", "Big", "bigl", "bigr", "displaystyle", "limits"):
             return Space(0)                     # commandes de mise en forme ignorées
         return Glyphs("\\" + name, size, self.bold, False)     # inconnue : affichée telle quelle
 

@@ -171,6 +171,7 @@ quel (`conv2_x` reste `conv2_x`) ; `\$` affiche un dollar. Dans le JSON, double 
 | `\alpha` … `\omega`, `\Gamma` … `\Omega`, `\epsilon`, `\varepsilon` | lettres grecques |
 | `\hat{x}`, `\tilde{x}`, `\bar{x}`, `\vec{v}`, `\dot{x}`, `\overline{AB}` | accents |
 | `\mathbf{W}`, `\mathbb{R}`, `\text{…}` / `\mathrm{…}` | gras, ensembles, texte droit |
+| `\mathcal{L}` | capitales calligraphiques (pertes, ensembles), en Latin Modern Math si elle est installée |
 | `\times \cdot \odot \oplus \otimes \in \to \leq \geq \approx \infty \sum \top \|` | symboles |
 | `\exp \log \tanh \max \min \mathrm{softmax}` | fonctions (droites) |
 | `\, \; \quad` | espaces |
